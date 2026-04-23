@@ -1,0 +1,291 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Solana Postman</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <p class="eyebrow">Solana Postman</p>
+        <h1>Build, send, and debug Solana instructions.</h1>
+        <p class="hero-copy">
+          Two-step flow: setup once, then execute instructions with logs,
+          events, and transaction-level debugging.
+        </p>
+      </header>
+
+      <section class="card flow-nav-card">
+        <div class="flow-nav">
+          <button
+            id="navSetupBtn"
+            type="button"
+            class="secondary page-nav-btn active"
+            data-page-target="setupPage"
+          >
+            1. Setup
+          </button>
+          <button
+            id="navExecutionBtn"
+            type="button"
+            class="secondary page-nav-btn"
+            data-page-target="executionPage"
+          >
+            2. Execute
+          </button>
+        </div>
+      </section>
+
+      <section id="setupPage" data-page="setupPage">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Project Setup</h2>
+              <p class="muted">
+                Configure network, wallet, and program before building
+                instructions.
+              </p>
+            </div>
+            <button id="connectBtn" class="secondary">Connect Wallet</button>
+          </div>
+          <div class="grid two-col">
+            <label class="field-group">
+              <span>Network</span>
+              <select id="networkSelect">
+                <option value="devnet" selected>devnet</option>
+                <option value="mainnet-beta">mainnet</option>
+                <option value="local">local</option>
+              </select>
+            </label>
+            <label class="field-group" id="localRpcGroup">
+              <span>Local RPC URL</span>
+              <input id="localRpcUrl" value="http://127.0.0.1:8899" />
+            </label>
+          </div>
+          <p id="walletStatus" class="status">Wallet not connected</p>
+          <div class="grid two-col page-actions">
+            <label class="field-group">
+              <span>Program address</span>
+              <input id="programId" placeholder="Program public key" />
+            </label>
+            <div class="field-group nav-inline">
+              <span>Next step</span>
+              <button id="nextPageBtn" class="primary" type="button">
+                Continue To Execute
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-summary muted">
+            Tip: Program logs watcher can use this Program address
+            automatically.
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>IDL Setup (Optional)</h2>
+              <p class="muted">
+                Paste IDL JSON. If present, execution fields are auto-filled
+                from the selected IDL instruction.
+              </p>
+            </div>
+            <button id="applyIdlBtn" class="secondary" type="button">
+              Parse + Use IDL
+            </button>
+          </div>
+          <label class="field-group">
+            <span>IDL JSON</span>
+            <textarea
+              id="idlInput"
+              placeholder='{"name":"counter_app","instructions":[...]}'
+            ></textarea>
+          </label>
+          <p id="idlStatus" class="status">No IDL loaded</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Tracked Values</h2>
+              <p class="muted">
+                Add values you want continuously shown in the state panel.
+              </p>
+            </div>
+            <button id="addTrackedBtn" class="secondary">
+              Add tracked value
+            </button>
+          </div>
+          <div id="trackedContainer" class="stack"></div>
+          <pre id="stateView" class="state-view"></pre>
+        </section>
+      </section>
+
+      <section id="executionPage" data-page="executionPage" class="hidden-page">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Instruction Builder</h2>
+              <p class="muted">
+                Build function call, discriminator, accounts, and params.
+              </p>
+            </div>
+            <button id="autoDiscriminatorBtn" class="secondary">
+              Auto-generate discriminator
+            </button>
+          </div>
+          <div class="grid two-col">
+            <label class="field-group full">
+              <span>IDL instruction (if loaded)</span>
+              <select id="idlInstructionSelect">
+                <option value="">No IDL instruction selected</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Function name</span>
+              <input
+                id="functionName"
+                placeholder="increment"
+                value="increment"
+              />
+            </label>
+            <label class="field-group">
+              <span>Discriminator hex (optional)</span>
+              <input
+                id="discriminator"
+                placeholder="Leave blank to auto-generate from function name"
+              />
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Accounts</h2>
+              <p class="muted">
+                Add every account required by the instruction in order.
+              </p>
+            </div>
+            <button id="addAccountBtn" class="secondary">Add account</button>
+          </div>
+          <div id="accountsContainer" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Parameters</h2>
+              <p class="muted">
+                Type-aware encoding for instruction data payload.
+              </p>
+            </div>
+            <button id="addParamBtn" class="secondary">Add parameter</button>
+          </div>
+          <div id="paramsContainer" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Send + Logs</h2>
+              <p class="muted">Send instruction and review execution logs.</p>
+            </div>
+            <button id="clearLogsBtn" class="secondary">Clear logs</button>
+          </div>
+          <div class="actions-row">
+            <button id="backPageBtn" class="secondary" type="button">
+              Back To Setup
+            </button>
+          </div>
+          <button id="sendBtn" class="primary">Send instruction</button>
+          <pre id="logs"></pre>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Observability</h2>
+              <p class="muted">
+                Track program logs/events and inspect transactions in detail.
+              </p>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button
+              type="button"
+              class="secondary tab-btn active"
+              data-tab-target="programLogsPanel"
+            >
+              Program logs / events
+            </button>
+            <button
+              type="button"
+              class="secondary tab-btn"
+              data-tab-target="txDebuggerPanel"
+            >
+              Transaction debugger
+            </button>
+          </div>
+
+          <div id="programLogsPanel" class="tab-panel active">
+            <div class="grid two-col">
+              <label class="field-group full">
+                <span>Program address to watch</span>
+                <input
+                  id="logProgramId"
+                  placeholder="Leave blank to use Program address above"
+                />
+              </label>
+            </div>
+            <div class="actions-row">
+              <button id="startLogWatchBtn" class="secondary" type="button">
+                Start watch
+              </button>
+              <button id="stopLogWatchBtn" class="secondary" type="button">
+                Stop watch
+              </button>
+              <button id="refreshLogsBtn" class="secondary" type="button">
+                Refresh once
+              </button>
+              <button id="clearProgramLogsBtn" class="secondary" type="button">
+                Clear logs
+              </button>
+            </div>
+            <p id="logWatchStatus" class="status">Log watcher stopped</p>
+            <pre id="programLogsView" class="state-view"></pre>
+          </div>
+
+          <div id="txDebuggerPanel" class="tab-panel">
+            <div class="grid two-col">
+              <label class="field-group full">
+                <span>Transaction signature</span>
+                <input
+                  id="txSignatureInput"
+                  placeholder="Paste transaction signature"
+                />
+              </label>
+            </div>
+            <div class="actions-row">
+              <button id="analyzeTxBtn" class="secondary" type="button">
+                Analyze transaction
+              </button>
+              <button id="analyzeLastTxBtn" class="secondary" type="button">
+                Analyze last sent tx
+              </button>
+              <button id="clearTxDebuggerBtn" class="secondary" type="button">
+                Clear debugger
+              </button>
+            </div>
+            <pre id="txDebuggerView" class="state-view"></pre>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
